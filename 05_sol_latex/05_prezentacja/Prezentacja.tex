@@ -1,0 +1,249 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Kodowanie i jezyk
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+
+% Matematyka, grafika i sklad
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{ragged2e}
+\usepackage{microtype}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{navy}{HTML}{142B45}
+\definecolor{teal}{HTML}{087E80}
+\definecolor{pale}{HTML}{EAF4F4}
+\definecolor{gold}{HTML}{E7AD35}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{block title}{fg=white,bg=teal!90!black}
+\setbeamercolor{block body}{fg=black,bg=pale}
+\setbeamercolor{block title alerted}{fg=white,bg=red!75!black}
+\setbeamercolor{block body alerted}{fg=black,bg=red!5}
+\setbeamercolor{block title example}{fg=white,bg=navy!90}
+\setbeamercolor{block body example}{fg=black,bg=navy!5}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{enumerate item}[default]
+\setlength{\parskip}{3pt}
+\graphicspath{{./}}
+
+\title[Pochodna funkcji]{Pochodna funkcji}
+\subtitle{Definicja, interpretacja geometryczna i zastosowania}
+\author{Prezentacja z matematyki}
+\institute{}
+\date{\today}
+
+\begin{document}
+
+% SLIDE 1/10
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% SLIDE 2/10
+\begin{frame}
+  \frametitle{Plan prezentacji}
+  \tableofcontents
+  \vfill
+  \small\textit{Cel: zrozumieć, co opisuje pochodna i jak wykorzystać ją do analizy funkcji.}
+\end{frame}
+
+\section{Pojęcie pochodnej}
+% SLIDE 3/10
+\begin{frame}
+  \frametitle{Od zmiany średniej do chwilowej}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+      Niech $y=f(x)$. Dla dwóch argumentów $x$ oraz $x+h$ iloraz
+      \[
+        \frac{f(x+h)-f(x)}{h}
+      \]
+      opisuje \alert{średnie tempo zmiany} funkcji na rozważanym przedziale.
+      \begin{itemize}
+        \item $h$ -- zmiana argumentu,
+        \item $f(x+h)-f(x)$ -- zmiana wartości funkcji,
+        \item iloraz -- zmiana wartości przypadająca na jednostkę argumentu.
+      \end{itemize}
+    \column{0.40\textwidth}
+      \begin{block}{Przykład z fizyki}
+        Jeśli $s(t)$ oznacza położenie ciała, to
+        \[
+          v(t)=s'(t)
+        \]
+        jest jego prędkością chwilową.
+      \end{block}
+  \end{columns}
+  \begin{exampleblock}{Intuicja}
+    Pochodna opisuje tempo zmiany funkcji w bardzo małej skali -- w konkretnym punkcie.
+  \end{exampleblock}
+\end{frame}
+
+\section{Definicja i geometria}
+% SLIDE 4/10
+\begin{frame}
+  \frametitle{Definicja pochodnej}
+  Pochodną funkcji $f$ w punkcie $x_0$ definiujemy jako granicę ilorazu różnicowego:
+  \[
+    \boxed{f'(x_0)=\lim_{h\to 0}\frac{f(x_0+h)-f(x_0)}{h}}
+  \]
+  Granica musi istnieć i być skończona.
+  \begin{block}{Przykład: $f(x)=x^2$}
+    \small
+    \begin{align*}
+      f'(x_0)
+      &=\lim_{h\to0}\frac{(x_0+h)^2-x_0^2}{h}\\
+      &=\lim_{h\to0}\frac{2x_0h+h^2}{h}
+       =\lim_{h\to0}(2x_0+h)=2x_0.
+    \end{align*}
+    Zatem dla całej funkcji: \qquad $\boxed{f'(x)=2x}$.
+  \end{block}
+\end{frame}
+
+% SLIDE 5/10
+\begin{frame}
+  \frametitle{Interpretacja geometryczna}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.54\textwidth}
+      Pochodna w punkcie $x_0$ jest \textbf{współczynnikiem kierunkowym stycznej} do wykresu funkcji w punkcie $(x_0,f(x_0))$.
+      \[
+        y-f(x_0)=f'(x_0)(x-x_0)
+      \]
+      \begin{itemize}
+        \item $f'(x_0)>0$ -- styczna jest nachylona rosnąco,
+        \item $f'(x_0)<0$ -- styczna jest nachylona malejąco,
+        \item $f'(x_0)=0$ -- styczna jest pozioma.
+      \end{itemize}
+    \column{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{wykres_pochodnej.png}
+      \vspace{1mm}
+      {\scriptsize $f(x)=x^2$ oraz styczna w punkcie $x_0=1$.}
+  \end{columns}
+\end{frame}
+
+\section{Reguły różniczkowania}
+% SLIDE 6/10
+\begin{frame}
+  \frametitle{Podstawowe reguły różniczkowania}
+  \small
+  \begin{block}{Najczęściej używane wzory}
+    \begin{align*}
+      (c)'&=0 & (x^n)'&=nx^{n-1}\\[1mm]
+      (f+g)'&=f'+g' & (c\,f)'&=c\,f'
+    \end{align*}
+  \end{block}
+  \begin{exampleblock}{Przykład obliczenia}
+    Dla $f(x)=3x^4-5x+7$ różniczkujemy każdy składnik:
+    \[
+      f'(x)=3\cdot4x^3-5+0=\boxed{12x^3-5}.
+    \]
+  \end{exampleblock}
+  \begin{itemize}
+    \item Stała znika po zróżniczkowaniu.
+    \item Współczynnik liczbowy pozostaje przed pochodną.
+    \item Sumę można różniczkować składnik po składniku.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 7/10
+\begin{frame}
+  \frametitle{Iloczyn, iloraz i funkcja złożona}
+  \small
+  \begin{block}{Wzór na pochodną iloczynu}
+    \[
+      (f\cdot g)'=f'\cdot g+f\cdot g'
+    \]
+  \end{block}
+  \begin{block}{Wzór na pochodną ilorazu}
+    \[
+      \left(\frac{f}{g}\right)'=\frac{f'g-fg'}{g^2},\qquad g\ne0
+    \]
+  \end{block}
+  \begin{alertblock}{Reguła łańcuchowa}
+    Dla złożenia funkcji $f(g(x))$:
+    \[
+      (f\circ g)'(x)=f'(g(x))\cdot g'(x).
+    \]
+    Najpierw różniczkujemy funkcję zewnętrzną, a następnie mnożymy przez pochodną funkcji wewnętrznej.
+  \end{alertblock}
+\end{frame}
+
+\section{Zastosowania pochodnej}
+% SLIDE 8/10
+\begin{frame}
+  \frametitle{Pochodna a monotoniczność i ekstrema}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+      \begin{block}{Monotoniczność}
+        Na przedziale, na którym pochodna istnieje:
+        \begin{itemize}
+          \item $f'(x)>0$ -- funkcja rośnie,
+          \item $f'(x)<0$ -- funkcja maleje.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Punkt krytyczny}
+        Kandydatem na ekstremum jest punkt dziedziny, w którym $f'(x)=0$ lub pochodna nie istnieje.
+      \end{exampleblock}
+    \column{0.49\textwidth}
+      \begin{block}{Ekstrema lokalne}
+        Zmiana znaku pochodnej pomaga rozpoznać ekstremum:
+        \begin{itemize}
+          \item $+\to-$ -- maksimum lokalne,
+          \item $-\to+$ -- minimum lokalne.
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Uwaga}
+        Sam warunek $f'(x_0)=0$ nie gwarantuje ekstremum. Trzeba zbadać zachowanie funkcji po obu stronach punktu.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% SLIDE 9/10
+\begin{frame}
+  \frametitle{Przykład: wyznaczanie ekstremów}
+  Rozważmy funkcję $f(x)=x^3-3x$.
+  \begin{enumerate}
+    \item Liczymy pochodną: $f'(x)=3x^2-3=3(x-1)(x+1)$.
+    \item Wyznaczamy punkty krytyczne: $f'(x)=0$ dla $x=-1$ oraz $x=1$.
+    \item Badamy znak pochodnej na przedziałach:
+      \[
+        \begin{array}{c|ccc}
+          x & (-\infty,-1) & (-1,1) & (1,\infty)\\ \hline
+          f'(x) & + & - & +\\
+          f & \nearrow & \searrow & \nearrow
+        \end{array}
+      \]
+    \item Obliczamy wartości: $f(-1)=2$, $f(1)=-2$.
+  \end{enumerate}
+  \begin{alertblock}{Wniosek}
+    Funkcja ma maksimum lokalne w $(-1,2)$ oraz minimum lokalne w $(1,-2)$.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 10/10
+\begin{frame}
+  \frametitle{Podsumowanie}
+  \begin{enumerate}
+    \item Zapisz dziedzinę funkcji.
+    \item Oblicz pochodną, dobierając właściwe reguły.
+    \item Znajdź punkty krytyczne.
+    \item Zbadaj znak pochodnej na odpowiednich przedziałach.
+    \item Zinterpretuj wynik w kontekście zadania.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Najważniejsza myśl}
+    Pochodna łączy lokalne tempo zmiany funkcji z informacją o nachyleniu wykresu, monotoniczności i ekstremach.
+  \end{block}
+  \centering
+  \large\textbf{Dziękuję za uwagę!}
+\end{frame}
+
+\end{document}

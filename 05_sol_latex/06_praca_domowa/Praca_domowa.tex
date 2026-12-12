@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Podstawy Fizyki I}
+\rhead{Lista 14 -- rozwiązania}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcommand{\trest}[1]{\textbf{Treść zadania.} #1}
+\newcommand{\teoria}{\textbf{Wzory i teoria.}}
+\newcommand{\rozw}{\textbf{Rozwiązanie.}}
+\newcommand{\wynik}[1]{\textbf{Wynik:} \(\boxed{#1}\)}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Praca domowa}\\[3pt]
+  {\large Podstawy Fizyki I -- Lista 14}\\[8pt]
+  {\normalsize Momenty bezwładności i równowaga statyczna}
+\end{center}
+\vspace{4pt}
+\hrule
+\vspace{10pt}
+
+\textbf{Oznaczenia i założenia.} Przyjmuję \(g=9{,}8\,\mathrm{m/s^2}\). Ciała opisane jako cienkie lub jednorodne traktuję zgodnie z idealizacjami podanymi w treści. W zadaniu 1 oznaczenia osi I--III odczytuję bezpośrednio z rysunków w załączonej liście. W zadaniu 7 kula styka się z końcem pręta, więc odległość jej środka od osi zawieszenia wynosi \(l+R\).
+
+\section{Zadanie 1 -- układ punktów materialnych}
+
+\trest{Obliczyć moment bezwładności układu czterech jednakowych punktów materialnych względem osi obrotu zaznaczonych liniami przerywanymi. Na rysunku a) punkty leżą w wierzchołkach kwadratu o boku \(a\), a na rysunku b) -- w wierzchołkach trójkąta równobocznego o boku \(a\). Każdy punkt ma masę \(m\).}
+
+\teoria
+
+Dla dyskretnego układu punktów materialnych moment bezwładności względem danej osi wynosi
+\[
+ I=\sum_i m_i d_i^2,
+\]
+ gdzie \(d_i\) jest prostopadłą odległością i-tego punktu od osi. Ponieważ wszystkie masy są równe, można wyłączyć \(m\) przed sumę kwadratów odległości.
+
+\rozw
+
+\textbf{a) Kwadrat.} Oś I jest przekątną kwadratu, oś II pokrywa się z jego prawym bokiem, a oś III przechodzi pionowo przez środek kwadratu.
+\begin{itemize}[leftmargin=1.4em]
+  \item Względem osi I dwa wierzchołki leżą na osi, a dwa pozostałe są od niej oddalone o \(a/\sqrt{2}\). Zatem
+  \[
+    I_{\mathrm I}=2m\left(\frac{a}{\sqrt{2}}\right)^2=ma^2.
+  \]
+  \item Względem osi II dwa wierzchołki leżą na osi, a dwa wierzchołki przeciwległego boku są oddalone o \(a\):
+  \[
+    I_{\mathrm{II}}=2ma^2.
+  \]
+  \item Oś III przechodzi przez środek kwadratu. Każdy z czterech punktów jest od niej oddalony o \(a/2\):
+  \[
+    I_{\mathrm{III}}=4m\left(\frac a2\right)^2=ma^2.
+  \]
+\end{itemize}
+
+\textbf{b) Trójkąt równoboczny.} Wysokość trójkąta ma długość
+\[
+ h=\frac{\sqrt{3}}{2}a.
+\]
+\begin{itemize}[leftmargin=1.4em]
+  \item Oś I jest medianą (i wysokością). Wierzchołek górny leży na osi, a oba dolne wierzchołki są oddalone o \(a/2\):
+  \[
+    I_{\mathrm I}=2m\left(\frac a2\right)^2=\frac12 ma^2.
+  \]
+  \item Oś II pokrywa się z bokiem trójkąta. Leżą na niej dwa punkty, a trzeci jest oddalony o wysokość \(h\):
+  \[
+    I_{\mathrm{II}}=mh^2=m\left(\frac{\sqrt3}{2}a\right)^2=\frac34 ma^2.
+  \]
+  \item Oś III przechodzi przez prawy dolny wierzchołek i jest równoległa do osi II. Dwa pozostałe wierzchołki są od niej oddalone o wysokość \(h\):
+  \[
+    I_{\mathrm{III}}=2mh^2=2m\left(\frac{\sqrt3}{2}a\right)^2=\frac32 ma^2.
+  \]
+\end{itemize}
+
+\textbf{Zestawienie wyników:}
+\[
+\boxed{\begin{aligned}
+\text{Kwadrat: }& I_{\mathrm I}=ma^2,\quad I_{\mathrm{II}}=2ma^2,\quad I_{\mathrm{III}}=ma^2,\\
+\text{Trójkąt: }& I_{\mathrm I}=\tfrac12ma^2,\quad I_{\mathrm{II}}=\tfrac34ma^2,\quad I_{\mathrm{III}}=\tfrac32ma^2.
+\end{aligned}}
+\]
+
+\section{Zadanie 2 -- cienki pręt obracający się wokół końca}
+
+\trest{Obliczyć moment bezwładności cienkiego pręta o masie \(m\) i długości \(l\) względem osi prostopadłej do pręta i przechodzącej przez jego koniec.}
+
+\teoria
+
+Dla ciała ciągłego
+\[
+ I=\int r^2\,\mathrm dm.
+\]
+Dla jednorodnego pręta o osi współrzędnej \(x\) mierzonej od końca będącego osią obrotu gęstość liniowa wynosi \(\lambda=m/l\), zatem \(\mathrm dm=\lambda\,\mathrm dx\).
+
+\rozw
+\[
+\begin{aligned}
+ I&=\int_0^l x^2\,\mathrm dm
+   =\frac ml\int_0^l x^2\,\mathrm dx\\
+  &=\frac ml\left[\frac{x^3}{3}\right]_0^l
+   =\frac ml\cdot\frac{l^3}{3}.
+\end{aligned}
+\]
+\wynik{I=\frac13 ml^2}
+
+\section{Zadanie 3 -- cienka obręcz, oś przez punkt na obręczy}
+
+\trest{Obliczyć moment bezwładności cienkiej obręczy o masie \(m\) i promieniu \(R\) względem osi prostopadłej do płaszczyzny obręczy i przechodzącej przez punkt leżący na obręczy.}
+
+\teoria
+
+Moment bezwładności cienkiej obręczy względem osi prostopadłej do jej płaszczyzny i przechodzącej przez środek wynosi \(I_C=mR^2\). Korzystamy z twierdzenia Steinera:
+\[
+ I=I_C+md^2,
+\]
+gdzie \(d\) jest odległością między równoległymi osiami.
+
+\rozw
+
+Oś przesunięto względem osi centralnej o odległość \(d=R\). Stąd
+\[
+ I=mR^2+mR^2=2mR^2.
+\]
+\wynik{I=2mR^2}
+
+\section{Zadanie 4 -- stosunek momentów bezwładności tarcz}
+
+\trest{Dwie tarcze wykonano z tego samego materiału i mają tę samą grubość. Ich promienie spełniają zależność \(r_1=2r_2\). Tarcze obracają się względem osi prostopadłych do ich płaszczyzn i przechodzących przez środki. Obliczyć stosunek ich momentów bezwładności.}
+
+\teoria
+
+Dla jednorodnej tarczy
+\[
+ I=\frac12 Mr^2.
+\]
+Ponieważ materiał i grubość są takie same, masa jest proporcjonalna do pola powierzchni, czyli \(M=\rho\,t\,\pi r^2\). W konsekwencji \(I\) jest proporcjonalny do \(r^4\).
+
+\rozw
+\[
+\frac{I_1}{I_2}
+=\frac{\frac12 M_1r_1^2}{\frac12 M_2r_2^2}
+=\frac{r_1^4}{r_2^4}
+=\left(\frac{2r_2}{r_2}\right)^4=16.
+\]
+\wynik{\frac{I_1}{I_2}=16}
+
+\section{Zadanie 5 -- walec, oś równoległa do osi symetrii przy powierzchni}
+
+\trest{Jednorodny walec ma promień podstawy \(r=0{,}1\,\mathrm m\), wysokość \(h=0{,}5\,\mathrm m\) i gęstość \(\rho=2\,\mathrm{g/cm^3}\). Obliczyć moment bezwładności względem osi przechodzącej przez ścianę walca i równoległej do jego osi symetrii.}
+
+\teoria
+
+Dla pełnego walca względem osi symetrii \(I_C=\tfrac12 Mr^2\). Oś z zadania jest do niej równoległa i oddalona o \(r\), dlatego stosujemy twierdzenie Steinera:
+\[
+ I=I_C+Mr^2=\frac32 Mr^2.
+\]
+
+\rozw
+
+Najpierw zamieniamy jednostki gęstości:
+\[
+\rho=2\,\mathrm{g/cm^3}=2000\,\mathrm{kg/m^3}.
+\]
+Objętość i masa walca wynoszą
+\[
+\begin{aligned}
+ V&=\pi r^2h=\pi(0{,}1)^2(0{,}5)=0{,}005\pi\,\mathrm{m^3},\\
+ M&=\rho V=2000\cdot0{,}005\pi=10\pi\,\mathrm{kg}.
+\end{aligned}
+\]
+Podstawiamy do wzoru na moment bezwładności:
+\[
+ I=\frac32\cdot10\pi\cdot(0{,}1)^2
+  =0{,}15\pi\,\mathrm{kg\,m^2}
+  \approx0{,}471\,\mathrm{kg\,m^2}.
+\]
+\wynik{I\approx0{,}471\,\mathrm{kg\,m^2}}
+
+\section{Zadanie 6 -- układ dwóch kul na pręcie}
+
+\trest{Dwie jednorodne kule, każda o masie \(m\) i promieniu \(r\), są zamocowane na nieważkim pręcie. Środki kul znajdują się w odległości \(3r\) od osi obrotu. Oś jest prostopadła do odcinka łączącego środki kul i przechodzi przez jego środek. Dla każdej kuli moment bezwładności względem osi przechodzącej przez jej środek wynosi \(I_C=\tfrac25mr^2\). Obliczyć moment bezwładności całego układu.}
+
+\teoria
+
+Moment bezwładności bryły względem osi równoległej, przesuniętej o \(d\), wyznacza twierdzenie Steinera:
+\[
+ I=I_C+md^2.
+\]
+Dla całego układu momenty bezwładności poszczególnych ciał sumują się.
+
+\rozw
+
+Dla jednej kuli \(d=3r\), zatem
+\[
+ I_1=\frac25mr^2+m(3r)^2
+    =\left(\frac25+9\right)mr^2
+    =\frac{47}{5}mr^2.
+\]
+Są dwie identyczne kule, więc
+\[
+ I_{\text{układ}}=2I_1=2\cdot\frac{47}{5}mr^2.
+\]
+\wynik{I_{\text{układ}}=\frac{94}{5}mr^2=18{,}8\,mr^2}
+
+\section{Zadanie 7 -- wahadło z pręta i kuli}
+
+\trest{Wahadło składa się z pręta o masie \(m_p=1\,\mathrm{kg}\) i długości \(l=1\,\mathrm m\) oraz przymocowanej do jego końca jednorodnej kuli o masie \(m_k=0{,}5\,\mathrm{kg}\) i promieniu \(R=0{,}30\,\mathrm m\). Obliczyć moment bezwładności względem osi prostopadłej do pręta i przechodzącej przez jego wolny koniec. Następnie obliczyć wartość momentu sił ciężkości, gdy wahadło jest odchylone o \(30^\circ\) od pionu. Dla kuli \(I_C=\tfrac25m_kR^2\).}
+
+\teoria
+
+Moment bezwładności układu jest sumą momentów jego części. Dla pręta względem końca \(I_p=\tfrac13m_pl^2\), a dla kuli korzystamy z twierdzenia Steinera:
+\[
+ I_k=\frac25m_kR^2+m_k(l+R)^2.
+\]
+Moment siły ciężkości względem osi zawieszenia wynosi \(\tau= mgr\sin\theta\), gdzie \(r\) jest odległością środka masy od osi, a \(\theta\) kątem między wektorem położenia a pionowym kierunkiem siły ciężkości.
+
+\rozw
+
+Środek kuli znajduje się w odległości \(l+R=1{,}30\,\mathrm m\) od osi zawieszenia.
+\[
+\begin{aligned}
+ I_p&=\frac13\cdot1\cdot1^2=0{,}3333\,\mathrm{kg\,m^2},\\
+ I_k&=\frac25\cdot0{,}5\cdot0{,}3^2+0{,}5\cdot1{,}3^2\\
+    &=0{,}018+0{,}845=0{,}863\,\mathrm{kg\,m^2},\\
+ I_{\text{całk.}}&=I_p+I_k=1{,}1963\,\mathrm{kg\,m^2}.
+\end{aligned}
+\]
+Po zaokrągleniu do dwóch cyfr znaczących otrzymujemy \(1{,}2\,\mathrm{kg\,m^2}\).
+
+Moment sił ciężkości jest sumą momentów ciężaru pręta (przyłożonego w jego środku) i kuli:
+\[
+\begin{aligned}
+ |\tau|&=\left(m_pg\frac l2+m_kg(l+R)\right)\sin30^\circ\\
+ &=\left(1\cdot9{,}8\cdot0{,}5+0{,}5\cdot9{,}8\cdot1{,}3\right)\cdot0{,}5\\
+ &=5{,}635\,\mathrm{N\,m}.
+\end{aligned}
+\]
+\wynik{I\approx1{,}20\,\mathrm{kg\,m^2},\qquad |\tau|=5{,}635\,\mathrm{N\,m}}
+
+\section{Zadanie 8 -- belka podparta na dwóch wagach}
+
+\trest{Jednorodna belka o długości \(L\) i masie \(m=1{,}8\,\mathrm{kg}\) spoczywa końcami na dwóch wagach. Na belce leży nieruchomo jednorodny klocek o masie \(M=2{,}7\,\mathrm{kg}\), którego środek znajduje się w odległości \(L/4\) od lewego końca belki. Obliczyć wskazania obu wag.}
+
+\teoria
+
+Belka pozostaje w równowadze, więc suma sił pionowych oraz suma momentów sił względem dowolnego punktu są równe zeru:
+\[
+ \sum F_y=0,\qquad \sum\tau=0.
+\]
+Ciężar jednorodnej belki działa w jej środku, czyli w odległości \(L/2\) od lewego końca. Oznaczmy reakcje wag przez \(R_L\) i \(R_P\).
+
+\rozw
+
+Równanie momentów względem lewego końca belki eliminuje nieznaną reakcję lewej wagi:
+\[
+ R_P L-mg\frac L2-Mg\frac L4=0.
+\]
+Dzieląc przez \(L\), dostajemy
+\[
+ R_P=g\left(\frac m2+\frac M4\right)
+ =9{,}8\left(\frac{1{,}8}{2}+\frac{2{,}7}{4}\right)
+ =15{,}435\,\mathrm N.
+\]
+Z równowagi sił pionowych:
+\[
+\begin{aligned}
+ R_L+R_P&=(m+M)g,\\
+ R_L&=(1{,}8+2{,}7)\cdot9{,}8-15{,}435\\
+ &=28{,}665\,\mathrm N.
+\end{aligned}
+\]
+\wynik{R_L\approx28{,}67\,\mathrm N,\qquad R_P\approx15{,}44\,\mathrm N}
+
+\section{Zadanie 9 -- przedramię podtrzymujące ciężarek}
+
+\trest{Sztangista podtrzymuje ciężarek o masie \(21\,\mathrm{kg}\), którego ciężar wynosi \(206\,\mathrm N\), przedramieniem ustawionym pod kątem \(60^\circ\) względem ramienia. Skurcz bicepsa działa na przedramię pionowo w górę, równolegle i przeciwnie do siły ciężkości. Z rysunku: punkt przyłożenia siły bicepsa znajduje się \(3{,}2\,\mathrm{cm}\) od stawu łokciowego, a ciężarek działa w odległości \(32\,\mathrm{cm}\) od stawu. Pominąć masę przedramienia. Obliczyć siłę bicepsa i siłę działającą na staw łokciowy.}
+
+\teoria
+
+Dla równowagi obrotowej względem stawu łokciowego suma momentów musi być równa zeru. Ramię siły jest prostopadłą odległością od osi do linii działania siły. Ponieważ obie rozpatrywane siły są pionowe, a przedramię tworzy z pionem kąt \(60^\circ\), ich ramiona wynoszą odpowiednio \(r\sin60^\circ\). Dodatkowo obowiązuje równowaga sił pionowych.
+
+\rozw
+
+Niech \(F_B\) oznacza siłę bicepsa. Z równowagi momentów względem łokcia:
+\[
+ F_B(0{,}032)\sin60^\circ
+ =206(0{,}32)\sin60^\circ.
+\]
+Czynnik \(\sin60^\circ\) skraca się, więc
+\[
+ F_B=206\cdot\frac{0{,}32}{0{,}032}=2060\,\mathrm N.
+\]
+Z równowagi sił pionowych reakcja stawu musi równoważyć różnicę między siłą bicepsa a ciężarem:
+\[
+ F_{\text{łokieć}}=F_B-206=2060-206=1854\,\mathrm N.
+\]
+Jej zwrot jest skierowany pionowo w dół na przedramię (a przedramię działa na staw przeciwnie).
+
+\wynik{F_B=2060\,\mathrm N,\qquad F_{\text{łokieć}}=1854\,\mathrm N}
+
+\textbf{Uwaga do odpowiedzi wydrukowanej na liście.} W załączonym skrypcie podano parę \((1854\,\mathrm N,\ 2060\,\mathrm N)\). Z obliczeń wynika, że wartości te odpowiadają kolejno sile w stawie łokciowym i sile bicepsa. Są więc zgodne liczbowo z rozwiązaniem, ale występują w odwrotnej kolejności niż kolejność wielkości pytanych w treści zadania.
+
+\section*{Zbiorcze wyniki}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\centering\arraybackslash}p{1.25cm} p{12.2cm}}
+\toprule
+\textbf{Zad.} & \textbf{Wynik końcowy}\\
+\midrule
+1 & Kwadrat: \(ma^2,\ 2ma^2,\ ma^2\); trójkąt: \(\tfrac12ma^2,\ \tfrac34ma^2,\ \tfrac32ma^2\) (osie I, II, III).\\
+2 & \(I=\tfrac13ml^2\).\\
+3 & \(I=2mR^2\).\\
+4 & \(I_1/I_2=16\).\\
+5 & \(I\approx0{,}471\,\mathrm{kg\,m^2}\).\\
+6 & \(I=\tfrac{94}{5}mr^2\).\\
+7 & \(I\approx1{,}20\,\mathrm{kg\,m^2}\), \(|\tau|=5{,}635\,\mathrm{N\,m}\).\\
+8 & Lewa waga: \(28{,}67\,\mathrm N\); prawa waga: \(15{,}44\,\mathrm N\).\\
+9 & Biceps: \(2060\,\mathrm N\); staw łokciowy: \(1854\,\mathrm N\).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

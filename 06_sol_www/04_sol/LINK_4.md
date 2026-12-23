@@ -2,8 +2,8 @@
 
 ## Strona
 
-https://NAZWA-UZYTKOWNIKA.github.io/rzut/
+https://QruQ23.github.io/rzut/
 
 ## Repozytorium
 
-https://github.com/NAZWA-UZYTKOWNIKA/rzut
+https://github.com/QruQ23/rzut

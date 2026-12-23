@@ -2,8 +2,8 @@
 
 ## Strona
 
-https://QruQ23.github.io/api
+https://QruQ23.github.io/strona
 
 ## Repozytorium
 
-https://github.com/QruQ23/api
+https://github.com/QruQ23/strona

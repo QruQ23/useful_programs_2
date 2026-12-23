@@ -2,7 +2,7 @@
 
 ## Strona
 
-https://QruQ23.github.io/rzut/
+https://QruQ23.github.io/Rzut/
 
 ## Repozytorium
 

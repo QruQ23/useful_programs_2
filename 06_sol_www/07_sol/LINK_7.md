@@ -2,7 +2,7 @@
 
 ## Strona
 
-https://QruQ23.github.io/strona
+https://QruQ23.github.io/strona/
 
 ## Repozytorium
 

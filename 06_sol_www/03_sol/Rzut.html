@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rzut ukośny — interaktywna symulacja</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #121d30;
+      --panel-2: #17243a;
+      --border: #2a3a54;
+      --text: #edf3fc;
+      --muted: #9aacc5;
+      --cyan: #54d6ee;
+      --blue: #70a7ff;
+      --orange: #ffad66;
+      --green: #70dfad;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 0%, #172b45 0, var(--bg) 42%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 28px 18px 36px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header { margin: 0 0 22px; }
+    .eyebrow {
+      color: var(--cyan); font-size: .76rem; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0; letter-spacing: -.045em; }
+    .subtitle { color: var(--muted); margin: 9px 0 0; max-width: 720px; line-height: 1.55; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(285px, .85fr); gap: 18px; align-items: start; }
+    .panel {
+      background: linear-gradient(160deg, rgba(23,36,58,.97), rgba(15,26,43,.98));
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.2);
+    }
+    .simulation { padding: 16px; }
+    .canvas-wrap {
+      position: relative; overflow: hidden; border-radius: 13px;
+      background: #0a1424; border: 1px solid #263750;
+    }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.72 / 1; }
+    .canvas-hint {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      color: var(--muted); font-size: .76rem; padding: 11px 3px 1px;
+    }
+    .legend { display: flex; gap: 15px; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.path { background: var(--cyan); }
+    .dot.velocity { background: var(--blue); }
+    .dot.accel { background: var(--orange); }
+
+    .controls { padding: 19px; }
+    .section-title { font-size: .93rem; font-weight: 800; margin: 0 0 16px; letter-spacing: .02em; }
+    .control { margin-bottom: 19px; }
+    .control-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+    .control label { font-size: .9rem; font-weight: 650; }
+    output { color: var(--cyan); font-variant-numeric: tabular-nums; font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .range-limits { display: flex; justify-content: space-between; color: #788ca8; font-size: .72rem; margin-top: 3px; }
+    .button-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 20px 0 17px; }
+    button {
+      border: 1px solid #3a5273; border-radius: 10px; padding: 10px 8px;
+      background: #203450; color: var(--text); font: inherit; font-size: .82rem;
+      font-weight: 750; cursor: pointer; transition: .15s ease;
+    }
+    button:hover { filter: brightness(1.18); transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    button.primary { background: #087c91; border-color: #159db1; }
+    button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 13px; color: var(--muted); font-size: .82rem; }
+    .toggles label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    input[type="checkbox"] { accent-color: var(--cyan); width: 15px; height: 15px; }
+
+    .stats { margin-top: 18px; padding: 17px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { background: rgba(8,18,32,.48); border: 1px solid #263750; border-radius: 11px; padding: 11px 12px; min-width: 0; }
+    .stat-label { color: var(--muted); font-size: .72rem; line-height: 1.35; }
+    .stat-value { font-size: 1.04rem; font-weight: 800; margin-top: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .live-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .status { color: var(--green); font-size: .76rem; font-weight: 750; }
+    .status.paused { color: var(--orange); }
+    .progress { height: 5px; border-radius: 10px; background: #273951; overflow: hidden; margin-top: 13px; }
+    .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, #35bfd7, #82e8d1); transition: width .08s linear; }
+    .theory { margin-top: 18px; padding: 18px 19px; }
+    .equations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 16px; color: #dce8f8; font-family: "Cambria Math", Georgia, serif; font-size: .97rem; }
+    .equations div { padding: 8px 10px; border-radius: 8px; background: rgba(8,18,32,.42); }
+    .note { color: var(--muted); font-size: .78rem; line-height: 1.5; margin: 13px 0 0; }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      .controls { order: -1; }
+      canvas { aspect-ratio: 1.5 / 1; }
+    }
+    @media (max-width: 520px) {
+      body { padding: 20px 12px 28px; }
+      .simulation, .controls, .stats, .theory { padding: 13px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .equations { grid-template-columns: 1fr; }
+      .button-row { gap: 6px; }
+      button { font-size: .76rem; }
+      canvas { aspect-ratio: 1.18 / 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">Fizyka • kinematyka</div>
+      <h1>Rzut ukośny</h1>
+      <p class="subtitle">Zmieniaj parametry początkowe i obserwuj tor ruchu. Wektor prędkości jest styczny do toru, a wektor przyspieszenia jest zawsze skierowany pionowo w dół.</p>
+    </header>
+
+    <div class="layout">
+      <section>
+        <div class="panel simulation">
+          <div class="canvas-wrap">
+            <canvas id="scene" width="900" height="520" aria-label="Animacja rzutu ukośnego z torem ruchu i wektorami"></canvas>
+          </div>
+          <div class="canvas-hint">
+            <div class="legend">
+              <span><i class="dot path"></i> tor lotu</span>
+              <span><i class="dot velocity"></i> prędkość v</span>
+              <span><i class="dot accel"></i> przyspieszenie a</span>
+            </div>
+            <span>Model idealny · bez oporu powietrza</span>
+          </div>
+        </div>
+
+        <div class="panel stats">
+          <div class="live-row">
+            <h2 class="section-title" style="margin:0">Wielkości w bieżącej chwili</h2>
+            <span id="status" class="status paused">● WSTRZYMANO</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">Czas t</div><div class="stat-value" id="timeValue">0,00 s</div></div>
+            <div class="stat"><div class="stat-label">Położenie x</div><div class="stat-value" id="xValue">0,00 m</div></div>
+            <div class="stat"><div class="stat-label">Wysokość y</div><div class="stat-value" id="yValue">0,00 m</div></div>
+            <div class="stat"><div class="stat-label">Prędkość v</div><div class="stat-value" id="speedValue">0,00 m/s</div></div>
+            <div class="stat"><div class="stat-label">Składowe vₓ / vᵧ</div><div class="stat-value" id="componentsValue">0,00 / 0,00</div></div>
+            <div class="stat"><div class="stat-label">Przyspieszenie</div><div class="stat-value" id="accelValue">9,81 m/s² ↓</div></div>
+          </div>
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </section>
+
+      <aside class="panel controls">
+        <h2 class="section-title">Parametry początkowe</h2>
+        <div class="control">
+          <div class="control-head"><label for="speed">Prędkość początkowa v₀</label><output id="speedOut" for="speed">20 m/s</output></div>
+          <input id="speed" type="range" min="5" max="40" step="1" value="20">
+          <div class="range-limits"><span>5 m/s</span><span>40 m/s</span></div>
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="angle">Kąt wyrzutu α</label><output id="angleOut" for="angle">45°</output></div>
+          <input id="angle" type="range" min="10" max="80" step="1" value="45">
+          <div class="range-limits"><span>10°</span><span>80°</span></div>
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="gravity">Przyspieszenie grawitacyjne g</label><output id="gravityOut" for="gravity">9,81 m/s²</output></div>
+          <input id="gravity" type="range" min="1" max="20" step="0.01" value="9.81">
+          <div class="range-limits"><span>1 m/s²</span><span>20 m/s²</span></div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="playBtn" type="button">▶ Start</button>
+          <button id="pauseBtn" type="button">Ⅱ Pauza</button>
+          <button id="resetBtn" type="button">↺ Reset</button>
+        </div>
+        <div class="toggles">
+          <label><input id="showV" type="checkbox" checked> Wektor prędkości</label>
+          <label><input id="showA" type="checkbox" checked> Wektor przyspieszenia</label>
+        </div>
+
+        <div class="panel stats" style="margin-top:19px; padding:14px; background:rgba(8,18,32,.38)">
+          <h2 class="section-title" style="margin-bottom:11px">Parametry całego lotu</h2>
+          <div class="stats-grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="stat"><div class="stat-label">Zasięg R</div><div class="stat-value" id="rangeValue">40,77 m</div></div>
+            <div class="stat"><div class="stat-label">Maks. wysokość H</div><div class="stat-value" id="heightValue">10,19 m</div></div>
+            <div class="stat"><div class="stat-label">Czas lotu T</div><div class="stat-value" id="flightValue">2,88 s</div></div>
+            <div class="stat"><div class="stat-label">Wysokość maks.</div><div class="stat-value" id="maxTimeValue">1,44 s</div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel theory">
+      <h2 class="section-title">Równania ruchu</h2>
+      <div class="equations">
+        <div>x(t) = v₀ cos(α) · t</div>
+        <div>y(t) = v₀ sin(α) · t − ½gt²</div>
+        <div>vₓ = v₀ cos(α) &nbsp; (stała)</div>
+        <div>vᵧ = v₀ sin(α) − gt</div>
+        <div>aₓ = 0</div>
+        <div>aᵧ = −g</div>
+      </div>
+      <p class="note">Przyjęto, że ciało startuje i ląduje na tej samej wysokości. Oś x jest pozioma, a oś y skierowana pionowo w górę. Długości strzałek wektorów są umowne, aby były czytelne na rysunku; ich kierunki i wartości opisują aktualne składowe ruchu.</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const $ = (id) => document.getElementById(id);
+      const speedInput = $('speed');
+      const angleInput = $('angle');
+      const gravityInput = $('gravity');
+      let elapsed = 0;
+      let playing = false;
+      let lastFrame = 0;
+      let animationId = null;
+      let flight = {};
+      let plot = {};
+
+      const fmt = (value, digits = 2) => value.toFixed(digits).replace('.', ',');
+      const params = () => ({
+        v0: Number(speedInput.value),
+        angle: Number(angleInput.value) * Math.PI / 180,
+        g: Number(gravityInput.value)
+      });
+
+      function calculateFlight() {
+        const p = params();
+        const vx0 = p.v0 * Math.cos(p.angle);
+        const vy0 = p.v0 * Math.sin(p.angle);
+        const totalTime = 2 * vy0 / p.g;
+        flight = {
+          ...p, vx0, vy0,
+          totalTime,
+          range: vx0 * totalTime,
+          maxHeight: (vy0 * vy0) / (2 * p.g),
+          maxTime: vy0 / p.g
+        };
+        $('rangeValue').textContent = `${fmt(flight.range)} m`;
+        $('heightValue').textContent = `${fmt(flight.maxHeight)} m`;
+        $('flightValue').textContent = `${fmt(flight.totalTime)} s`;
+        $('maxTimeValue').textContent = `${fmt(flight.maxTime)} s`;
+      }
+
+      function positionAt(t) {
+        const x = flight.vx0 * t;
+        const y = Math.max(0, flight.vy0 * t - 0.5 * flight.g * t * t);
+        const vx = flight.vx0;
+        const vy = flight.vy0 - flight.g * t;
+        return { x, y, vx, vy, speed: Math.hypot(vx, vy) };
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, label) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.hypot(dx, dy);
+        if (length < 2) return;
+        const head = 10;
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '700 15px system-ui, sans-serif';
+        ctx.fillText(label, x2 + (dx >= 0 ? 8 : -22), y2 + (dy >= 0 ? 17 : -8));
+        ctx.restore();
+      }
+
+      function setupPlot() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const margin = { left: 62, right: 34, top: 34, bottom: 52 };
+        const areaW = w - margin.left - margin.right;
+        const areaH = h - margin.top - margin.bottom;
+        const maxX = Math.max(flight.range * 1.12, 1);
+        const maxY = Math.max(flight.maxHeight * 1.5, 1);
+        const scale = Math.min(areaW / maxX, areaH / maxY);
+        const actualW = flight.range * scale;
+        const extraLeft = Math.max(0, (areaW - actualW) * 0.12);
+        plot = {
+          left: margin.left + extraLeft,
+          bottom: h - margin.bottom,
+          scale,
+          right: margin.left + extraLeft + actualW,
+          top: h - margin.bottom - flight.maxHeight * scale
+        };
+      }
+
+      function worldToCanvas(x, y) {
+        return { x: plot.left + x * plot.scale, y: plot.bottom - y * plot.scale };
+      }
+
+      function drawGrid() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const gradient = ctx.createLinearGradient(0, 0, 0, h);
+        gradient.addColorStop(0, '#0c1a2c');
+        gradient.addColorStop(1, '#091321');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, w, h);
+
+        const xMax = flight.range;
+        const yMax = flight.maxHeight;
+        const xStep = niceStep(xMax / 5);
+        const yStep = niceStep(yMax / 4);
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(125,155,190,.15)';
+        ctx.fillStyle = '#91a5bf';
+
+        for (let x = 0; x <= xMax + xStep * .2; x += xStep) {
+          const pt = worldToCanvas(x, 0);
+          ctx.beginPath(); ctx.moveTo(pt.x, 25); ctx.lineTo(pt.x, plot.bottom); ctx.stroke();
+          ctx.textAlign = 'center'; ctx.fillText(fmt(x, xStep < 1 ? 1 : 0), pt.x, plot.bottom + 22);
+        }
+        for (let y = 0; y <= yMax + yStep * .2; y += yStep) {
+          const pt = worldToCanvas(0, y);
+          ctx.beginPath(); ctx.moveTo(plot.left, pt.y); ctx.lineTo(w - 18, pt.y); ctx.stroke();
+          ctx.textAlign = 'right'; ctx.fillText(fmt(y, yStep < 1 ? 1 : 0), plot.left - 10, pt.y + 4);
+        }
+
+        ctx.strokeStyle = '#7890ad';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(plot.left, 22); ctx.lineTo(plot.left, plot.bottom); ctx.lineTo(w - 18, plot.bottom); ctx.stroke();
+        ctx.fillStyle = '#c4d2e4';
+        ctx.font = '600 13px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('x [m]', w - 35, plot.bottom + 43);
+        ctx.save(); ctx.translate(17, 26); ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'right'; ctx.fillText('y [m]', 0, 0); ctx.restore();
+      }
+
+      function niceStep(raw) {
+        if (!Number.isFinite(raw) || raw <= 0) return 1;
+        const power = Math.pow(10, Math.floor(Math.log10(raw)));
+        const fraction = raw / power;
+        const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+        return nice * power;
+      }
+
+      function drawScene() {
+        setupPlot();
+        drawGrid();
+
+        // Pełny tor lotu.
+        ctx.save();
+        ctx.strokeStyle = 'rgba(84,214,238,.36)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 7]);
+        ctx.beginPath();
+        const samples = 100;
+        for (let i = 0; i <= samples; i++) {
+          const t = flight.totalTime * i / samples;
+          const point = positionAt(t);
+          const pixel = worldToCanvas(point.x, point.y);
+          if (i === 0) ctx.moveTo(pixel.x, pixel.y); else ctx.lineTo(pixel.x, pixel.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Oznaczenia startu, wierzchołka i miejsca lądowania.
+        const start = worldToCanvas(0, 0);
+        const apex = worldToCanvas(flight.range / 2, flight.maxHeight);
+        const landing = worldToCanvas(flight.range, 0);
+        ctx.fillStyle = '#70dfad';
+        [start, landing].forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = '#a9bdd5'; ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('start', start.x + 8, start.y - 10);
+        ctx.textAlign = 'right'; ctx.fillText('lądowanie', landing.x - 7, landing.y - 10);
+        ctx.textAlign = 'center'; ctx.fillText('H', apex.x + 15, apex.y - 9);
+
+        const current = positionAt(elapsed);
+        const ball = worldToCanvas(current.x, current.y);
+
+        // Przebyta część toru.
+        ctx.save();
+        ctx.strokeStyle = '#54d6ee'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= 70; i++) {
+          const t = elapsed * i / 70;
+          const p = positionAt(t);
+          const q = worldToCanvas(p.x, p.y);
+          if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+        }
+        ctx.stroke(); ctx.restore();
+
+        // Wektor prędkości: kierunek i składowe są aktualne, skala rysunku umowna.
+        if ($('showV').checked) {
+          const vScale = 3.2;
+          const vxPixels = current.vx * vScale;
+          const vyPixels = -current.vy * vScale;
+          drawArrow(ball.x, ball.y, ball.x + vxPixels, ball.y + vyPixels, '#70a7ff', 'v');
+        }
+        // Wektor przyspieszenia skierowany pionowo w dół.
+        if ($('showA').checked) {
+          const aScale = 3.0;
+          drawArrow(ball.x + 13, ball.y + 4, ball.x + 13, ball.y + 4 + flight.g * aScale, '#ffad66', 'a');
+        }
+
+        // Kula z delikatną poświatą.
+        ctx.save();
+        ctx.shadowColor = '#54d6ee'; ctx.shadowBlur = 18;
+        ctx.fillStyle = '#e9fcff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#54d6ee'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        updateReadouts(current);
+      }
+
+      function updateReadouts(p) {
+        $('timeValue').textContent = `${fmt(elapsed)} s`;
+        $('xValue').textContent = `${fmt(p.x)} m`;
+        $('yValue').textContent = `${fmt(p.y)} m`;
+        $('speedValue').textContent = `${fmt(p.speed)} m/s`;
+        $('componentsValue').textContent = `${fmt(p.vx)} / ${fmt(p.vy)} m/s`;
+        $('accelValue').textContent = `${fmt(flight.g)} m/s² ↓`;
+        $('progressBar').style.width = `${Math.min(100, 100 * elapsed / flight.totalTime)}%`;
+      }
+
+      function updateLabels() {
+        $('speedOut').textContent = `${speedInput.value} m/s`;
+        $('angleOut').textContent = `${angleInput.value}°`;
+        $('gravityOut').textContent = `${fmt(Number(gravityInput.value), 2)} m/s²`;
+      }
+
+      function stopAnimation() {
+        playing = false;
+        if (animationId !== null) cancelAnimationFrame(animationId);
+        animationId = null;
+        $('status').textContent = '● WSTRZYMANO';
+        $('status').classList.add('paused');
+        $('playBtn').textContent = '▶ Start';
+      }
+
+      function frame(timestamp) {
+        if (!playing) return;
+        if (!lastFrame) lastFrame = timestamp;
+        const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
+        lastFrame = timestamp;
+        elapsed += delta;
+        if (elapsed >= flight.totalTime) {
+          elapsed = flight.totalTime;
+          stopAnimation();
+        }
+        drawScene();
+        if (playing) animationId = requestAnimationFrame(frame);
+      }
+
+      function startAnimation() {
+        if (elapsed >= flight.totalTime) elapsed = 0;
+        if (playing) return;
+        playing = true;
+        lastFrame = 0;
+        $('status').textContent = '● ANIMACJA';
+        $('status').classList.remove('paused');
+        $('playBtn').textContent = '▶ W ruchu';
+        drawScene();
+        animationId = requestAnimationFrame(frame);
+      }
+
+      function resetAnimation() {
+        stopAnimation();
+        elapsed = 0;
+        drawScene();
+      }
+
+      function parametersChanged() {
+        const wasPlaying = playing;
+        stopAnimation();
+        calculateFlight();
+        elapsed = 0;
+        updateLabels();
+        drawScene();
+        if (wasPlaying) startAnimation();
+      }
+
+      [speedInput, angleInput, gravityInput].forEach(input => input.addEventListener('input', parametersChanged));
+      $('playBtn').addEventListener('click', startAnimation);
+      $('pauseBtn').addEventListener('click', stopAnimation);
+      $('resetBtn').addEventListener('click', resetAnimation);
+      $('showV').addEventListener('change', drawScene);
+      $('showA').addEventListener('change', drawScene);
+
+      // Dopasowanie rozdzielczości rysunku do rozmiaru okna.
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(320, Math.round(rect.width * ratio));
+        const height = Math.round(width / 1.72);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          drawScene();
+        }
+      }
+      if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(canvas);
+      window.addEventListener('resize', resizeCanvas);
+
+      calculateFlight();
+      updateLabels();
+      drawScene();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
